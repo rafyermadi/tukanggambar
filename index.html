@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Menggambar Sederhana</title>
+    <style>
+        /* CSS: Mengatur Tampilan */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f2f5;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+        }
+
+        h1 {
+            color: #333;
+            margin-top: 20px;
+        }
+
+        /* Toolbar untuk alat gambar */
+        .toolbar {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        /* Styling Canvas */
+        canvas {
+            background-color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            cursor: crosshair; /* Mengubah kursor jadi tanda tambah */
+        }
+
+        button {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #ff6b81;
+        }
+
+        button#saveBtn {
+            background-color: #2ed573;
+        }
+        button#saveBtn:hover {
+            background-color: #7bed9f;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Kanvas Menggambar Saya</h1>
+
+    <div class="toolbar">
+        <div class="tool-group">
+            <label for="colorPicker">Warna:</label>
+            <input type="color" id="colorPicker" value="#000000">
+        </div>
+
+        <div class="tool-group">
+            <label for="brushSize">Ukuran:</label>
+            <input type="range" id="brushSize" min="1" max="50" value="5">
+        </div>
+
+        <button id="clearBtn">Hapus Semua</button>
+        <button id="saveBtn">Simpan Gambar</button>
+    </div>
+
+    <canvas id="drawingCanvas" width="800" height="500"></canvas>
+
+    <script>
+        // JAVASCRIPT: Logika Menggambar
+        
+        const canvas = document.getElementById('drawingCanvas');
+        const ctx = canvas.getContext('2d');
+        const colorPicker = document.getElementById('colorPicker');
+        const brushSize = document.getElementById('brushSize');
+        const clearBtn = document.getElementById('clearBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        let isDrawing = false;
+
+        // Fungsi saat mouse ditekan (Mulai menggambar)
+        function startPosition(e) {
+            isDrawing = true;
+            draw(e); // Supaya bisa buat titik hanya dengan klik
+        }
+
+        // Fungsi saat mouse dilepas (Berhenti menggambar)
+        function endPosition() {
+            isDrawing = false;
+            ctx.beginPath(); // Reset path supaya garis tidak tersambung ke tempat lain
+        }
+
+        // Fungsi inti menggambar
+        function draw(e) {
+            if (!isDrawing) return;
+
+            // Mengatur properti kuas
+            ctx.lineWidth = brushSize.value;
+            ctx.lineCap = 'round'; // Ujung garis membulat
+            ctx.lineJoin = 'round'; // Pertemuan garis membulat
+            ctx.strokeStyle = colorPicker.value;
+
+            // Mendapatkan posisi mouse relatif terhadap canvas
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Menggambar garis
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        // Event Listeners untuk Mouse
+        canvas.addEventListener('mousedown', startPosition);
+        canvas.addEventListener('mouseup', endPosition);
+        canvas.addEventListener('mousemove', draw);
+        // Supaya berhenti menggambar jika mouse keluar dari canvas
+        canvas.addEventListener('mouseleave', endPosition); 
+
+        // Tombol Hapus Canvas
+        clearBtn.addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+
+        // Tombol Simpan Gambar
+        saveBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'gambar-saya.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+
+    </script>
+</body>
+</html>
